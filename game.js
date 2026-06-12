@@ -79,7 +79,6 @@ let score     = 0;
 let lives     = 3;
 let level     = 1;
 let combo     = 0;            // bricks hit since last paddle touch
-let lastExtraLifeScore = 0;
 
 let paddle    = { x: CW/2 - PADDLE_BASE/2, w: PADDLE_BASE };
 let balls     = [];
@@ -576,7 +575,6 @@ function startGame() {
   paddle.w = PADDLE_BASE;
   paddle.x = CW/2 - PADDLE_BASE/2;
   trailActive     = false;
-  lastExtraLifeScore = 0;
   nameChars = [
     localStorage.getItem('prismbreak-last-name')?.[0] || 'A',
     localStorage.getItem('prismbreak-last-name')?.[1] || 'A',
@@ -588,9 +586,22 @@ function startGame() {
 }
 
 function handleStart() {
+  if (gameState === 'dying') {
+    gameState = 'playing';
+    setMessage('');
+    return;
+  }
   if (gameState === 'highscore') { startGame(); return; }
   if (gameState === 'levelclear') { level++; startLevel(); return; }
-  if (gameState === 'gameover')   { gameState = 'highscore'; return; }
+  if (gameState === 'gameover') {
+    if (qualifiesForLeaderboard(lastScore)) {
+      gameState = 'nameentry';
+      setMessage('');
+    } else {
+      gameState = 'highscore';
+    }
+    return;
+  }
   if (gameState === 'playing' && magnetBall) { releaseMagnetBall(); return; }
 }
 
@@ -746,9 +757,6 @@ function updateBalls(dt) {
     }
   }
 
-  if (gameState === 'dying') {
-    // Wait for space (handled by handleStart -> but for dying we just reset)
-  }
 }
 
 function updatePowerupDrops(dt) {
@@ -808,28 +816,6 @@ function updateEffects() {
   }
 }
 
-// ── handleStart from dying state ──────────────────────────────────────────────
-// Override to also resume from dying
-const _origHandleStart = handleStart;
-function handleStart() {
-  if (gameState === 'dying') {
-    gameState = 'playing';
-    setMessage('');
-    return;
-  }
-  if (gameState === 'highscore') { startGame(); return; }
-  if (gameState === 'levelclear') { level++; startLevel(); return; }
-  if (gameState === 'gameover')   {
-    if (qualifiesForLeaderboard(lastScore)) {
-      gameState = 'nameentry';
-      setMessage('');
-    } else {
-      gameState = 'highscore';
-    }
-    return;
-  }
-  if (gameState === 'playing' && magnetBall) { releaseMagnetBall(); return; }
-}
 
 // ── Render ─────────────────────────────────────────────────────────────────────
 function render() {
@@ -1145,7 +1131,7 @@ function loop(ts) {
   const dt = ts - lastTime;
   if (dt < 14) return;
   lastTime = ts;
-  if ((gameState === 'playing' || gameState === 'dying') && !helpOpen) update(dt);
+  if (gameState === 'playing' && !helpOpen) update(dt);
   render();
 }
 
