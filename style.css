@@ -1,0 +1,200 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+:root {
+  --black:  #0a0a0f;
+  --yellow: #FFD700;
+  --cyan:   #00FFFF;
+  --red:    #FF0000;
+  --white:  #FFFFFF;
+  --dim:    #444466;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  background: var(--black);
+  color: var(--white);
+  font-family: 'Press Start 2P', monospace;
+  height: 100%;
+  overflow: hidden;
+  touch-action: none;
+}
+
+button { touch-action: manipulation; }
+
+#shell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100vh;
+  gap: 6px;
+  padding: 8px;
+}
+
+#title {
+  font-size: 18px;
+  color: var(--cyan);
+  text-shadow: 0 0 8px var(--cyan), 0 0 20px var(--cyan);
+  letter-spacing: 2px;
+  white-space: nowrap;
+}
+
+#hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 560px;
+  font-size: 9px;
+  color: var(--white);
+  gap: 6px;
+}
+
+#hud-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#mode-btn, #help-btn {
+  background: #1a1a2e;
+  border: 1px solid var(--dim);
+  color: var(--white);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  padding: 4px 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+#mode-btn:hover, #help-btn:hover { border-color: var(--cyan); }
+#mode-btn.tilt-active { color: var(--yellow); border-color: var(--yellow); }
+#mode-btn.help-highlight { border-color: var(--cyan); color: var(--cyan); }
+
+#help-btn { padding: 4px 6px; display: flex; align-items: center; }
+
+canvas {
+  display: block;
+  image-rendering: pixelated;
+  max-width: 100%;
+  max-height: calc(100vh - 100px);
+}
+
+#message {
+  font-size: 9px;
+  color: var(--cyan);
+  text-align: center;
+  min-height: 14px;
+  letter-spacing: 1px;
+}
+
+#tilt-indicator {
+  font-size: 7px;
+  color: var(--dim);
+  min-height: 10px;
+}
+
+/* ── Help overlay ── */
+#help-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+}
+#help-overlay.open { display: flex; }
+
+#help-modal {
+  background: #0d0d1a;
+  border: 2px solid var(--cyan);
+  padding: 16px;
+  max-width: 340px;
+  width: calc(100% - 32px);
+  max-height: 80vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.help-title {
+  font-size: 13px;
+  color: var(--cyan);
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+.help-heading {
+  font-size: 8px;
+  color: var(--yellow);
+  margin-top: 8px;
+  letter-spacing: 1px;
+}
+
+.help-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 7px;
+  color: var(--white);
+  gap: 8px;
+}
+
+.help-mode-hint {
+  font-size: 7px;
+  color: var(--dim);
+  margin-top: 2px;
+}
+
+#help-close {
+  align-self: flex-end;
+  background: none;
+  border: 1px solid var(--dim);
+  color: var(--white);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  padding: 4px 8px;
+  cursor: pointer;
+  margin-bottom: 4px;
+}
+#help-close:hover { border-color: var(--red); color: var(--red); }
+
+/* ── Power-up timer bars ── */
+#pu-timers {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 560px;
+  width: 100%;
+  min-height: 10px;
+}
+
+.pu-timer {
+  font-size: 6px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--yellow);
+}
+
+.pu-bar-bg {
+  width: 28px;
+  height: 4px;
+  background: #222;
+}
+
+.pu-bar-fill {
+  height: 4px;
+  background: var(--yellow);
+  transition: width 0.1s;
+}
+
+/* ── Combo display ── */
+#combo-display {
+  font-size: 8px;
+  color: var(--yellow);
+  text-align: center;
+  min-height: 12px;
+}
