@@ -29,11 +29,13 @@ const PADDLE_Y     = CH - 28;
 const PADDLE_H     = 10;
 const PADDLE_BASE  = 64;
 const BALL_R       = 6;
+const WALL_W       = 6;
 const BRICK_COLS   = 10;
 const BRICK_ROWS   = 8;
-const BRICK_W      = CW / BRICK_COLS;        // 36
+const PLAY_W       = CW - WALL_W * 2;        // 348
+const BRICK_W      = PLAY_W / BRICK_COLS;    // 34.8 → bricks stay inside walls
 const BRICK_H      = 16;
-const BRICK_TOP    = 48;
+const BRICK_TOP    = WALL_W + 42;
 const BALL_BASE_SPD = 4.2;
 const EXTRA_LIFE_THRESHOLD = 5000;
 const LASER_INTERVAL = 400; // ms between shots
@@ -326,7 +328,7 @@ function generateLevel() {
 
       bricks.push({
         col, row,
-        x: col * BRICK_W,
+        x: WALL_W + col * BRICK_W,
         y: BRICK_TOP + row * BRICK_H,
         tier,
         hp: tier,
@@ -637,7 +639,7 @@ function updatePaddle(dt) {
     dx = tiltGamma * TILT_SENS * (effectActive('reverse') ? -1 : 1);
   }
 
-  paddle.x = clamp(paddle.x + dx, 0, CW - pw);
+  paddle.x = clamp(paddle.x + dx, WALL_W, CW - WALL_W - pw);
 
   // Keep magnet ball with paddle
   if (magnetBall) {
@@ -676,9 +678,9 @@ function updateBalls(dt) {
     ball.y += ball.vy;
 
     // Wall collisions
-    if (ball.x - BALL_R < 0) { ball.x = BALL_R; ball.vx = Math.abs(ball.vx); }
-    if (ball.x + BALL_R > CW) { ball.x = CW - BALL_R; ball.vx = -Math.abs(ball.vx); }
-    if (ball.y - BALL_R < 0)  { ball.y = BALL_R; ball.vy = Math.abs(ball.vy); }
+    if (ball.x - BALL_R < WALL_W) { ball.x = WALL_W + BALL_R; ball.vx = Math.abs(ball.vx); }
+    if (ball.x + BALL_R > CW - WALL_W) { ball.x = CW - WALL_W - BALL_R; ball.vx = -Math.abs(ball.vx); }
+    if (ball.y - BALL_R < WALL_W) { ball.y = WALL_W + BALL_R; ball.vy = Math.abs(ball.vy); }
 
     // Paddle collision
     if (
@@ -827,6 +829,7 @@ function render() {
     return;
   }
 
+  renderWalls();
   renderBricks();
   renderPowerupDrops();
   renderBalls();
@@ -839,6 +842,63 @@ function render() {
 
   if (gameState === 'levelclear') renderLevelClearOverlay();
   if (gameState === 'gameover')   renderGameOverOverlay();
+}
+
+function renderWalls() {
+  const W = WALL_W;
+  const segH = 18, gap = 4;
+
+  // Solid base
+  ctx.fillStyle = '#0d1a2a';
+  ctx.fillRect(0, 0, W, CH);
+  ctx.fillRect(CW - W, 0, W, CH);
+  ctx.fillRect(0, 0, CW, W);
+
+  // Segmented cyan glow strips
+  const innerEdgeL = W - 1;
+  const innerEdgeR = CW - W;
+  const innerEdgeT = W - 1;
+
+  ctx.strokeStyle = '#00FFFF';
+  ctx.lineWidth   = 1;
+
+  // Left wall segments
+  for (let y = gap; y < CH; y += segH + gap) {
+    const h = Math.min(segH, CH - y);
+    ctx.strokeRect(1, y, W - 2, h);
+    ctx.fillStyle = 'rgba(0,255,255,0.08)';
+    ctx.fillRect(1, y, W - 2, h);
+  }
+
+  // Right wall segments
+  for (let y = gap; y < CH; y += segH + gap) {
+    const h = Math.min(segH, CH - y);
+    ctx.strokeRect(CW - W + 1, y, W - 2, h);
+    ctx.fillStyle = 'rgba(0,255,255,0.08)';
+    ctx.fillRect(CW - W + 1, y, W - 2, h);
+  }
+
+  // Top wall segments
+  for (let x = gap; x < CW; x += segH + gap) {
+    const w = Math.min(segH, CW - x);
+    ctx.strokeRect(x, 1, w, W - 2);
+    ctx.fillStyle = 'rgba(0,255,255,0.08)';
+    ctx.fillRect(x, 1, w, W - 2);
+  }
+
+  // Bright inner edge lines
+  ctx.fillStyle = '#00FFFF';
+  ctx.fillRect(innerEdgeL, 0, 1, CH);
+  ctx.fillRect(innerEdgeR, 0, 1, CH);
+  ctx.fillRect(0, innerEdgeT, CW, 1);
+
+  // Corner accents
+  ctx.fillStyle = '#00FFFF';
+  ctx.fillRect(0, 0, W, W);
+  ctx.fillRect(CW - W, 0, W, W);
+  ctx.fillStyle = '#0a0a0f';
+  ctx.fillRect(1, 1, W - 2, W - 2);
+  ctx.fillRect(CW - W + 1, 1, W - 2, W - 2);
 }
 
 function renderBricks() {
